@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Core System - Life Thoughts</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        theme: {
+                            fuchsia: '#d946ef',
+                            pink: '#ec4899',
+                            darkBg: '#0f172a'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        input[type="date"], input[type="month"] {
+            color-scheme: dark;
+        }
+        #mindset-workspace-container {
+            transition: font-size 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-fuchsia-500/30 selection:text-fuchsia-200">
+
+    <div class="max-w-[1600px] mx-auto px-6 sm:px-8 lg:px-12 py-8 pb-32">
+        
+        <!-- HEADER STRIP -->
+        <header class="relative z-40 bg-slate-900/60 border border-white/5 rounded-3xl p-6 sm:p-8 mb-8 backdrop-blur-md flex flex-col xl:flex-row gap-6 justify-between items-center shadow-2xl">
+            <div class="flex items-center gap-5">
+                <div class="p-4 bg-fuchsia-500/10 rounded-2xl border border-fuchsia-500/20 text-fuchsia-400">
+                    <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-3">
+                        <h1 class="text-3xl font-black tracking-tight text-white sm:text-4xl uppercase">Life Thoughts</h1>
+                        
+                        <!-- NEW INFO TOOLTIP BUTTON -->
+                        <div class="relative group inline-block align-middle">
+                            <button class="text-fuchsia-400 hover:text-white transition-colors cursor-help bg-fuchsia-500/10 hover:bg-fuchsia-500/30 p-1.5 rounded-full border border-fuchsia-500/20">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            </button>
+                            <div class="absolute left-0 sm:left-1/2 sm:-translate-x-1/2 top-full mt-3 w-72 p-4 bg-slate-800 text-slate-200 text-xs rounded-xl shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50 normal-case tracking-normal font-medium border border-white/10 pointer-events-none">
+                                <strong class="text-fuchsia-400 block mb-1">How to use this section:</strong>
+                                Record your permanent philosophical axioms in the Forever Principles box on the left (it stays saved automatically). Use the rich-text formatting toolbar on the right to express your daily reflections. Add at least 4 independent daily thoughts to reach your 100% daily milestone!
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-400 font-bold uppercase tracking-widest mt-1">Cognitive Expression & Forever Principles</p>
+                </div>
+            </div>
+            
+            <div class="flex flex-wrap items-center justify-center xl:justify-end gap-4 w-full xl:w-auto">
+                <div class="bg-slate-950 border border-white/10 rounded-xl p-1.5 flex items-center gap-2 shadow-inner">
+                    <span class="text-xs font-black tracking-widest text-slate-400 uppercase pl-3 pr-1">Text Scale</span>
+                    <button id="localZoomOut" class="w-9 h-9 bg-slate-800 hover:bg-slate-700 text-slate-200 font-black rounded-lg text-base flex items-center justify-center shadow transition">-</button>
+                    <span id="localZoomTxt" class="text-sm font-black text-fuchsia-400 min-w-[50px] text-center">100%</span>
+                    <button id="localZoomIn" class="w-9 h-9 bg-slate-800 hover:bg-slate-700 text-slate-200 font-black rounded-lg text-base flex items-center justify-center shadow transition">+</button>
+                </div>
+                
+                <input type="date" id="datePicker" class="bg-slate-950 border border-white/10 rounded-xl px-5 py-3 text-base font-bold text-fuchsia-400 focus:outline-none focus:border-fuchsia-500 shadow-inner cursor-pointer">
+            </div>
+        </header>
+
+        <!-- PERCENTAGE METRIC STRIP -->
+        <section class="bg-slate-900/40 border border-white/5 rounded-3xl p-6 mb-8 shadow-xl flex flex-col sm:flex-row justify-between items-center gap-6">
+            <div class="flex items-center gap-6">
+                <div class="relative w-20 h-20 flex items-center justify-center shrink-0">
+                    <canvas id="mindsetCanvas" width="80" height="80" class="absolute inset-0 w-full h-full"></canvas>
+                    <span id="mindsetPctText" class="text-xl font-black text-white z-10">0%</span>
+                </div>
+                <div>
+                    <h3 class="text-base font-black tracking-widest text-fuchsia-400 uppercase">Daily Milestone Progress</h3>
+                    <p id="mindsetSummaryText" class="text-xs text-slate-400 mt-0.5 font-bold">Logged Thoughts: 0 / 4 (25% per reflection)</p>
+                </div>
+            </div>
+            <div class="w-full sm:w-1/2 bg-slate-950 rounded-full h-3 border border-white/5 overflow-hidden p-0.5 shadow-inner">
+                <div id="mindsetProgressBar" class="bg-gradient-to-r from-fuchsia-500 to-pink-500 h-2 rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+        </section>
+
+        <!-- SIDE-BY-SIDE MAIN WORKSPACE -->
+        <main id="mindset-workspace-container" class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+            
+            <!-- LEFT PANEL: PERSISTENT FOREVER PRINCIPLES -->
+            <div class="bg-slate-900/40 border border-white/5 rounded-3xl p-8 space-y-6 shadow-xl backdrop-blur-sm">
+                <div class="border-b border-white/5 pb-4">
+                    <h2 class="text-lg font-black tracking-widest text-fuchsia-400 uppercase">Forever Principles</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Your core philosophical axioms. This text persists permanently across all daily sessions.</p>
+                </div>
+
+                <div class="space-y-4">
+                    <textarea id="foreverPrinciplesInput" class="w-full min-h-[360px] bg-black/40 border border-fuchsia-500/20 rounded-2xl p-5 text-base text-fuchsia-100 font-mono outline-none focus:border-fuchsia-400 transition resize-y shadow-inner leading-relaxed placeholder-fuchsia-500/30" placeholder="Enter your unchanging life axioms here..."></textarea>
+                    
+                    <button id="saveForeverPrinciples" class="w-full bg-fuchsia-950/60 hover:bg-fuchsia-900/80 text-fuchsia-300 border border-fuchsia-500/30 font-black py-3 rounded-xl transition text-xs uppercase tracking-widest shadow">
+                        💾 Save Permanent Principles
+                    </button>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL: TODAY'S THOUGHTS & EXPERIENCES -->
+            <div class="bg-slate-900/40 border border-white/5 rounded-3xl p-8 space-y-6 shadow-xl backdrop-blur-sm">
+                <div class="border-b border-white/5 pb-4">
+                    <h2 class="text-lg font-black tracking-widest text-fuchsia-400 uppercase">Today's Thoughts & Experiences</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Add daily reflections. Log at least 4 thoughts to reach 100% daily compliance.</p>
+                </div>
+
+                <!-- RICH TEXT FORMATTING SUITE -->
+                <div class="bg-black/40 p-4 rounded-2xl border border-white/5 space-y-3">
+                    <div class="flex flex-wrap gap-2 items-center border-b border-white/5 pb-3">
+                        <button type="button" data-cmd="bold" class="fmt-btn px-2.5 py-1 bg-slate-800 hover:bg-slate-700 font-black text-xs rounded border border-white/10">B</button>
+                        <button type="button" data-cmd="underline" class="fmt-btn px-2.5 py-1 bg-slate-800 hover:bg-slate-700 font-black underline text-xs rounded border border-white/10">U</button>
+                        <button type="button" data-cmd="hiliteColor" data-val="yellow" class="fmt-btn px-2.5 py-1 bg-slate-800 hover:bg-slate-700 font-black text-xs rounded border border-white/10">🟨 Highlight</button>
+                        
+                        <button type="button" data-cmd="fontSize" data-val="5" class="fmt-btn px-2 py-1 bg-slate-800 hover:bg-slate-700 font-black text-xs rounded border border-white/10">A+</button>
+                        <button type="button" data-cmd="fontSize" data-val="2" class="fmt-btn px-2 py-1 bg-slate-800 hover:bg-slate-700 font-black text-xs rounded border border-white/10">A-</button>
+                        
+                        <select id="fontFamilySelector" class="bg-slate-950 border border-white/10 rounded px-2.5 py-1 text-xs font-bold text-fuchsia-300 focus:outline-none">
+                            <option value="sans-serif">1. Sans Serif</option>
+                            <option value="serif">2. Serif</option>
+                            <option value="monospace">3. Monospace</option>
+                            <option value="cursive">4. Cursive</option>
+                            <option value="fantasy">5. Fantasy</option>
+                            <option value="system-ui">6. System UI</option>
+                            <option value="Georgia">7. Georgia</option>
+                            <option value="Courier New">8. Courier</option>
+                            <option value="Impact">9. Impact</option>
+                            <option value="Trebuchet MS">10. Trebuchet</option>
+                        </select>
+
+                        <div class="flex gap-1.5 items-center ml-auto">
+                            <button type="button" data-cmd="foreColor" data-val="#ec4899" class="fmt-btn w-4 h-4 rounded-full bg-pink-500 border border-white/20" title="Pink"></button>
+                            <button type="button" data-cmd="foreColor" data-val="#06b6d4" class="fmt-btn w-4 h-4 rounded-full bg-cyan-500 border border-white/20" title="Cyan"></button>
+                            <button type="button" data-cmd="foreColor" data-val="#fbbf24" class="fmt-btn w-4 h-4 rounded-full bg-yellow-400 border border-white/20" title="Gold"></button>
+                            <button type="button" data-cmd="foreColor" data-val="#10b981" class="fmt-btn w-4 h-4 rounded-full bg-emerald-500 border border-white/20" title="Emerald"></button>
+                            <button type="button" data-cmd="foreColor" data-val="#ffffff" class="fmt-btn w-4 h-4 rounded-full bg-white border border-white/20" title="White"></button>
+                        </div>
+                    </div>
+
+                    <div id="thoughtEditor" contenteditable="true" class="w-full min-h-[100px] bg-slate-950 border border-white/10 rounded-xl p-3 text-sm text-slate-200 outline-none focus:border-fuchsia-500 transition shadow-inner overflow-y-auto max-h-40" placeholder="Type or format your daily reflection here..."></div>
+
+                    <button id="addThoughtBtn" class="w-full bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-black py-2.5 rounded-xl transition text-xs uppercase tracking-wider shadow">
+                        Add Daily Thought Reflection
+                    </button>
+                </div>
+
+                <div id="thoughtsListContainer" class="space-y-3 max-h-[350px] overflow-y-auto pr-1"></div>
+            </div>
+
+        </main>
+
+        <section class="bg-slate-900/40 border border-white/5 rounded-3xl p-8 mt-8 shadow-xl">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 pb-4 border-b border-white/5">
+                <div>
+                    <h2 class="text-base font-black tracking-widest text-fuchsia-400 uppercase">Monthly Thought Records</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">Filter by month to inspect saved daily reflections and milestone percentages.</p>
+                </div>
+                <input type="month" id="monthSelector" class="bg-slate-950 border border-white/10 rounded-xl px-4 py-2 text-sm font-bold text-fuchsia-400 focus:outline-none focus:border-fuchsia-500 shadow-inner cursor-pointer">
+            </div>
+            
+            <div id="monthlyThoughtsList" class="space-y-4"></div>
+        </section>
+
+    </div>
+
+    <!-- REORDERED RETRACTABLE BOTTOM NAVIGATION DOCK -->
+    <nav id="mainNavDock" class="fixed bottom-0 left-0 right-0 bg-slate-900/95 border-t border-white/5 backdrop-blur-xl z-50 shadow-[0_-15px_40px_rgba(0,0,0,0.6)] transition-all duration-300">
+        <div class="max-w-6xl mx-auto px-6 flex justify-between sm:justify-center sm:gap-8 items-center">
+            <a href="tasks.html" class="py-5 px-4 text-xs sm:text-sm font-black tracking-widest uppercase text-slate-400 hover:text-slate-200 transition-all">🚀 Activity Tracker</a>
+            <a href="sleep.html" class="py-5 px-4 text-xs sm:text-sm font-black tracking-widest uppercase text-slate-400 hover:text-slate-200 transition-all">🌙 Sleep</a>
+            <a href="devotion.html" class="py-5 px-4 text-xs sm:text-sm font-black tracking-widest uppercase text-slate-400 hover:text-slate-200 transition-all">📿 Devotional Growth</a>
+            <a href="detox.html" class="py-5 px-4 text-xs sm:text-sm font-black tracking-widest uppercase text-slate-400 hover:text-slate-200 transition-all">🛡️ Habit Detox</a>
+            <a href="mindset.html" class="py-5 px-4 text-xs sm:text-sm font-black tracking-widest uppercase transition-all border-b-2 border-fuchsia-500 text-white">💭 Life Thoughts</a>
+            <a href="index.html" class="py-5 px-4 text-xs sm:text-sm font-black tracking-widest uppercase text-slate-400 hover:text-slate-200 transition-all">👑 Summary</a>
+            
+            <button id="btnHideNav" class="py-2 px-3 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-2xs font-black uppercase tracking-widest border border-white/5 ml-4 transition">👁️ Hide Menu</button>
+        </div>
+    </nav>
+
+    <button id="btnShowNav" class="hidden fixed bottom-6 right-6 bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-black px-5 py-3 rounded-full shadow-2xl z-50 uppercase tracking-widest text-xs flex items-center gap-2 border border-white/20 transition-all">
+        🧭 Show Menu
+    </button>
+
+    <!-- LOCAL CONTROLLER SCRIPT -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let localScale = 100;
+            const btnIn = document.getElementById('localZoomIn');
+            const btnOut = document.getElementById('localZoomOut');
+            const indicator = document.getElementById('localZoomTxt');
+            const mainContainer = document.getElementById('mindset-workspace-container');
+
+            if (btnIn && btnOut && mainContainer && indicator) {
+                btnIn.addEventListener('click', () => {
+                    if (localScale < 140) {
+                        localScale += 5;
+                        mainContainer.style.fontSize = `${localScale}%`;
+                        indicator.textContent = `${localScale}%`;
+                    }
+                });
+                btnOut.addEventListener('click', () => {
+                    if (localScale > 85) {
+                        localScale -= 5;
+                        mainContainer.style.fontSize = `${localScale}%`;
+                        indicator.textContent = `${localScale}%`;
+                    }
+                });
+            }
+
+            const mainNavDock = document.getElementById('mainNavDock');
+            const btnHideNav = document.getElementById('btnHideNav');
+            const btnShowNav = document.getElementById('btnShowNav');
+            const PAGE_NAV_STATE = 'CORE_NAV_HIDDEN_mindset';
+
+            function applyNavState() {
+                const isHidden = sessionStorage.getItem(PAGE_NAV_STATE) === 'true';
+                if (isHidden) {
+                    mainNavDock.classList.add('translate-y-full');
+                    btnShowNav.classList.remove('hidden');
+                } else {
+                    mainNavDock.classList.remove('translate-y-full');
+                    btnShowNav.classList.add('hidden');
+                }
+            }
+
+            if (btnHideNav && btnShowNav) {
+                btnHideNav.addEventListener('click', () => {
+                    sessionStorage.setItem(PAGE_NAV_STATE, 'true');
+                    applyNavState();
+                });
+                btnShowNav.addEventListener('click', () => {
+                    sessionStorage.setItem(PAGE_NAV_STATE, 'false');
+                    applyNavState();
+                });
+            }
+            applyNavState();
+        });
+    </script>
+    
+    <script type="module" src="js/mindset.js"></script>
+</body>
+</html>
